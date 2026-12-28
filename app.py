@@ -6,21 +6,29 @@ from data_loader import demo_files, load_documents
 from rag_engine import RAGAssistant, Settings, LLM_MODEL, EMBEDDING_MODEL, CONTEXT_LIMIT
 from evaluation import run_evaluation, summarize
 from explainer import explain, MAX_CHARS
+from dashboard import dashboard_html
+from study_notes import study_notes
 
 BASE = Path(__file__).resolve().parent
 st.set_page_config(page_title="CodeMentor AI", page_icon="⚡", layout="wide")
 st.markdown("""
 <style>
 .block-container {max-width: 1250px; padding-top: 2.1rem; padding-bottom: 3rem;}
-[data-testid="stSidebar"] {border-right:1px solid #E1E5EF;}
-[data-testid="stSidebar"] h1 {font-size:1.5rem; color:#302A7D;}
-[data-testid="stMetric"] {background:white; padding:15px 18px; border:1px solid #E5E8F0; border-radius:12px;}
+[data-testid="stSidebar"] {border-right:1px solid #303654;}
+[data-testid="stSidebar"] h1 {font-size:1.5rem; color:#76efd7;}
+[data-testid="stMetric"] {background:#171b31; padding:15px 18px; border:1px solid #303654; border-radius:12px;}
 [data-testid="stMetricValue"] {font-size:1.8rem; font-weight:700;}
-[data-testid="stChatMessage"] {background:white; border:1px solid #E4E7F1; border-radius:14px; padding:13px;}
+[data-testid="stChatMessage"] {background:#171b31; border:1px solid #303654; border-radius:14px; padding:13px;}
 .hero {background:linear-gradient(110deg,#302B70,#5C56BD); color:white; padding:25px 29px; border-radius:15px; margin-bottom:24px;}
 .hero h1 {color:white; margin:0; padding:0; font-size:2rem; line-height:1.2;}
 .hero p {color:#E6E4FF; margin:8px 0 0; font-size:1rem;}
-.source-title {font-size:0.85rem; color:#635BCE; font-weight:600;}
+.hero {background:radial-gradient(circle at 95% 0%,#15616e,transparent 50%),linear-gradient(110deg,#151a42,#49349c);}
+.hero .eyebrow {color:#8cf4dd; font-weight:700; font-size:.8rem; letter-spacing:.13em; margin:0 0 8px;}
+@media(max-width:640px) {
+    .hero {padding:18px;}
+    .hero h1 {font-size:1.55rem;}
+    [data-testid="stChatMessage"] {padding:8px;}
+}
 </style>
 """, unsafe_allow_html=True)
 
@@ -64,10 +72,15 @@ def show_result(result):
             if i < len(result.sources):
                 st.divider()
 
+def open_workspace(destination):
+    st.session_state.workspace = destination
+
+
 with st.sidebar:
     st.title("⚡ CodeMentor AI")
     st.caption("Programming help · grounded RAG")
-    page = st.radio("Workspace", ["Chat", "Explain code", "Documents", "Evaluation", "How it works"],
+    page = st.radio("Workspace", ["Dashboard", "Chat", "Explain code", "Documents", "Evaluation", "How it works"],
+                    key="workspace",
                     label_visibility="collapsed")
     st.divider()
     st.subheader("Model settings")
@@ -93,13 +106,26 @@ if "engine" not in st.session_state:
 
 engine = st.session_state.engine
 
-if page == "Chat":
-    st.markdown('<div class="hero"><h1>Your Python programming assistant</h1><p>Ask a question and explore the source evidence behind each answer.</p></div>', unsafe_allow_html=True)
+if page == "Dashboard":
+    st.html(dashboard_html(st.session_state.files, engine, st.session_state.messages))
+    st.subheader("Quick actions")
+    actions = [("Ask a question", "Chat"), ("Explain code", "Explain code"),
+               ("Manage notes", "Documents"), ("View evaluation", "Evaluation")]
+    for column, (label, destination) in zip(st.columns(len(actions)), actions):
+        column.button(label, key=f"go_{destination}", on_click=open_workspace,
+                      args=(destination,), width="stretch",
+                      type="primary" if destination == "Chat" else "secondary")
+    st.caption("Session only · Clearing chat or rebuilding the index resets these statistics.")
+
+elif page == "Chat":
+    st.markdown('<div class="hero"><p class="eyebrow">CODEMENTOR AI / PYTHON</p><h1>Learn Python with your notes</h1><p>Ask a question, compare the answer with its sources and download your conversation for revision.</p></div>', unsafe_allow_html=True)
     a,b,c = st.columns(3)
     a.metric("Documents", len(st.session_state.files))
     b.metric("Indexed passages", len(engine.chunks) if engine else 0)
     c.metric("Model", "FLAN-T5 small")
-    st.markdown("### Conversation")
+    title, tools = st.columns([2, 1])
+    title.markdown("### Conversation")
+    export = tools.empty()
     sample = None
     if not st.session_state.messages:
         st.markdown("Try an example or type a question below.")
@@ -131,6 +157,16 @@ if page == "Chat":
                     show_result(result)
                 except Exception as exc:
                     st.error(f"Unable to answer: {exc}")
+
+    if st.session_state.messages:
+        export.download_button(
+            "Download study notes",
+            data=study_notes(st.session_state.messages),
+            file_name="codementor-study-notes.txt",
+            mime="text/plain",
+            on_click="ignore",
+            help="Includes questions, answers, evidence checks and cited references. Review before sharing.",
+        )
 
 elif page == "Documents":
     st.title("Knowledge base")
