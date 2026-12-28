@@ -14,15 +14,15 @@ st.set_page_config(page_title="CodeMentor AI", page_icon="⚡", layout="wide")
 st.markdown("""
 <style>
 .block-container {max-width: 1250px; padding-top: 2.1rem; padding-bottom: 3rem;}
-[data-testid="stSidebar"] {border-right:1px solid #E1E5EF;}
-[data-testid="stSidebar"] h1 {font-size:1.5rem; color:#302A7D;}
-[data-testid="stMetric"] {background:white; padding:15px 18px; border:1px solid #E5E8F0; border-radius:12px;}
+[data-testid="stSidebar"] {border-right:1px solid #303654;}
+[data-testid="stSidebar"] h1 {font-size:1.5rem; color:#76efd7;}
+[data-testid="stMetric"] {background:#171b31; padding:15px 18px; border:1px solid #303654; border-radius:12px;}
 [data-testid="stMetricValue"] {font-size:1.8rem; font-weight:700;}
-[data-testid="stChatMessage"] {background:white; border:1px solid #E4E7F1; border-radius:14px; padding:13px;}
+[data-testid="stChatMessage"] {background:#171b31; border:1px solid #303654; border-radius:14px; padding:13px;}
 .hero {background:linear-gradient(110deg,#302B70,#5C56BD); color:white; padding:25px 29px; border-radius:15px; margin-bottom:24px;}
 .hero h1 {color:white; margin:0; padding:0; font-size:2rem; line-height:1.2;}
 .hero p {color:#E6E4FF; margin:8px 0 0; font-size:1rem;}
-.hero {background:radial-gradient(circle at 95% 0%,#3867ae,transparent 50%),linear-gradient(110deg,#151a42,#4438a0);}
+.hero {background:radial-gradient(circle at 95% 0%,#15616e,transparent 50%),linear-gradient(110deg,#151a42,#49349c);}
 .hero .eyebrow {color:#8cf4dd; font-weight:700; font-size:.8rem; letter-spacing:.13em; margin:0 0 8px;}
 @media(max-width:640px) {
     .hero {padding:18px;}
