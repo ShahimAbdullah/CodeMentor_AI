@@ -4,9 +4,9 @@ from html import escape
 
 STYLE = """
 <style>
-.cm {color:#182642;font:16px/1.5 system-ui,sans-serif;container-type:inline-size}
+.cm {color:#f5f6ff;font:16px/1.5 system-ui,sans-serif;container-type:inline-size}
 .cm * {box-sizing:border-box}
-.cm .hero2 {position:relative;overflow:hidden;background:#19274c;color:#fff;border-radius:22px;
+.cm .hero2 {position:relative;overflow:hidden;background:radial-gradient(ellipse at 90% 0%,#176776,transparent 48%),linear-gradient(115deg,#241a54,#48369d 60%,#172141);color:#fff;border-radius:22px;
  display:flex;align-items:center;justify-content:space-between;padding:32px 4%;gap:18px}
 .cm .label {font-size:12px;font-weight:750;letter-spacing:.1em;text-transform:uppercase}
 .cm .hero2 .label {color:#81edd4}
@@ -16,21 +16,30 @@ STYLE = """
 .cm .art {width:34%;flex-shrink:0}
 .cm .art svg {width:100%;height:auto;display:block}
 .cm .stats,.cm .panels {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin:18px 0}
-.cm .tile,.cm .panel {padding:20px;border:1px solid #e0e6f2;background:white;border-radius:17px}
-.cm .tile {border-top:4px solid var(--tone)}
+.cm .tile,.cm .panel {padding:20px;border:1px solid #333959;background:#171b31;border-radius:17px}
+.cm .tile {position:relative;overflow:hidden;background:linear-gradient(125deg,#191e36,#14172c)}
+.cm .tile:after {content:"";position:absolute;right:-22px;bottom:-26px;width:63px;height:63px;border-radius:50%;border:12px solid var(--tone);opacity:.16}
+.cm .tile strong {color:var(--tone)}
 .cm .tile strong {display:block;font-size:32px;letter-spacing:-.04em;line-height:1.1;margin-top:10px}
-.cm .muted {font-size:14px;color:#51627d}
+.cm .muted {font-size:14px;color:#b9c2dd}
 .cm .panels {grid-template-columns:1.25fr 1fr}
 .cm .panel {min-width:0}
 .cm .heading {font-weight:740;font-size:19px;letter-spacing:-.025em;margin-bottom:12px}
 .cm .row {display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 0;
- border-top:1px solid #e9edf6;font-size:15px}
+ border-top:1px solid #323858;font-size:15px}
 .cm .row span {overflow-wrap:anywhere;min-width:0}
-.cm .badge {background:#dbf6ed;color:#11604f;border-radius:20px;padding:4px 10px;font-size:13px;white-space:nowrap}
-.cm .warn {background:#fff0d6;color:#804606}
-.cm .track {height:12px;border-radius:10px;background:#e7ebf6;overflow:hidden;margin:16px 0}
-.cm .fill {background:#6256ca;height:100%;border-radius:10px}
-.cm .empty {background:#f5f6ff;border-radius:12px;padding:16px;color:#435178;font-size:15px}
+.cm .badge {background:#133d40;color:#7bf3ce;border-radius:20px;padding:4px 10px;font-size:13px;white-space:nowrap}
+.cm .warn {background:#463122;color:#ffca86}
+.cm .percent {font-size:36px;font-weight:750;color:#75eed7;letter-spacing:-.04em}
+@media(prefers-reduced-motion:no-preference){
+ .cm .tile {transition:transform .2s,border-color .2s}
+ .cm .tile:hover {transform:translateY(-3px);border-color:var(--tone)}
+ .cm .fill {transform-origin:left;animation:cmGrow .65s ease-out}
+ @keyframes cmGrow {from{transform:scaleX(0)}to{transform:scaleX(1)}}
+}
+.cm .track {height:12px;border-radius:10px;background:#303858;overflow:hidden;margin:16px 0}
+.cm .fill {background:linear-gradient(90deg,#9a80ff,#59efcf);height:100%;border-radius:10px}
+.cm .empty {background:#232846;border-radius:12px;padding:16px;color:#ccd2ed;font-size:15px}
 @container (max-width:760px){.cm .stats{grid-template-columns:repeat(2,1fr)}.cm .panels{grid-template-columns:1fr}}
 @container (max-width:540px){.cm .hero2{padding:22px;display:block}.cm .art{width:65%;margin:14px auto 0}
 .cm .tile{padding:14px}.cm .stats{gap:10px}.cm .row{align-items:start;flex-wrap:wrap}}
@@ -50,7 +59,7 @@ ART = """
  <path d="M69 83h36M118 83h62M83 105h48M144 105h64M83 127h76M68 149h38" stroke="#a1abff" stroke-width="8" stroke-linecap="round"/>
  <path d="M69 83h36M144 105h64M68 149h38" stroke="#81edd4" stroke-width="8" stroke-linecap="round"/>
  <rect x="181" y="116" width="96" height="66" rx="15" fill="#81edd4"/>
- <path d="M212 139l-11 10 11 10M245 139l11 10-11 10M234 132l-11 34" stroke="#19274c" stroke-width="6" stroke-linecap="round" fill="none"/>
+ <path d="M212 139l-11 10 11 10M245 139l11 10-11 10M234 132l-11 34" stroke="radial-gradient(ellipse at 90% 0%,#176776,transparent 48%),linear-gradient(115deg,#241a54,#48369d 60%,#172141)" stroke-width="6" stroke-linecap="round" fill="none"/>
 </svg></div>
 """
 
@@ -60,10 +69,10 @@ def dashboard_html(files, engine, messages):
     answered = sum(not result.refused for _, result in messages)
     cited = sum(any(hit.get("cited") for hit in result.sources) for _, result in messages)
     metrics = [
-        ("Documents", len(files), "#6656cc"),
-        ("Indexed passages", len(engine.chunks) if engine else 0, "#20ae93"),
-        ("Questions", count, "#ef9f45"),
-        ("Answered", answered, "#4785e9"),
+        ("Documents", len(files), "#ad95ff"),
+        ("Indexed passages", len(engine.chunks) if engine else 0, "#60efd0"),
+        ("Questions", count, "#ffc479"),
+        ("Answered", answered, "#78bcff"),
     ]
     cards = "".join(
         f'<div class="tile" style="--tone:{color}"><div class="muted">{name}</div>'
@@ -95,7 +104,7 @@ def dashboard_html(files, engine, messages):
       <div class="panels">
         <div class="panel"><div class="heading">Recent questions</div>{recent}</div>
         <div class="panel"><div class="heading">Source coverage</div>
-          <div>{summary}</div>
+          <div class="percent">{ratio}%</div><div>{summary}</div>
           <div class="track"><div class="fill" style="width:{ratio}%"></div></div>
           <div class="muted">Citations link answers to your notes. Check the passages in Chat to verify each answer.</div>
         </div>
